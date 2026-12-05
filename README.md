@@ -38,6 +38,10 @@ The plugin registers the subscription `teslafi/#` with the MQTT Gateway. In Loxo
 2. Open the plugin page, paste your TeslaFi token (MCP token from teslafi.com → MCP, or the API token from TeslaFi Settings → API), set your home location name as tagged in TeslaFi (default `Home`), save.
 3. Status and published values are shown on the same page.
 
+## Support
+
+If the plugin saves you time, you can support its development through [GitHub Sponsors](https://github.com/sponsors/lubosstrejcek).
+
 ## License
 
 MIT – see [LICENSE](LICENSE).
