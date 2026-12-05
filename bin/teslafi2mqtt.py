@@ -23,7 +23,7 @@ import urllib.error
 import urllib.request
 
 PLUGIN = 'teslafi2mqtt'
-VERSION = '0.1.1'
+VERSION = '0.2.0'
 LBHOME = os.environ.get('LBHOMEDIR', '/opt/loxberry')
 CFG = os.environ.get('TESLAFI2MQTT_CFG', f'{LBHOME}/config/plugins/{PLUGIN}/{PLUGIN}.json')
 STATE = os.environ.get('TESLAFI2MQTT_STATE', f'{LBHOME}/data/plugins/{PLUGIN}/state.json')
@@ -47,6 +47,8 @@ DEFAULTS = {
 }
 
 RUN = True
+ERR_SINCE = None   # time of the first failed poll in a row (for status/alert)
+ALERT_AFTER = 1800  # s of continuous errors before status/alert = 1
 
 
 def load_conf():
@@ -312,7 +314,8 @@ def build_messages(n, ok, err, source):
     t = CONF['topic']
     home = [h.strip().lower() for h in str(CONF.get('home_names') or '').split(',') if h.strip()]
     msgs = [(f'{t}/status/ok', 1 if ok else 0), (f'{t}/status/error', err or ''),
-            (f'{t}/status/source', source or ''), (f'{t}/status/lastpoll', int(time.time()))]
+            (f'{t}/status/source', source or ''), (f'{t}/status/lastpoll', int(time.time())),
+            (f'{t}/status/alert', 1 if ERR_SINCE and time.time() - ERR_SINCE >= ALERT_AFTER else 0)]
     if not ok:
         return msgs
     state = n.get('charging_state') or ''
@@ -341,6 +344,7 @@ def build_messages(n, ok, err, source):
         'firmware': n.get('firmware') or '',
     }
     vals['charging_at_home'] = 1 if vals['charging'] and vals['at_home'] else 0
+    vals['plugged_in_at_home'] = 1 if vals['plugged_in'] == 1 and vals['at_home'] else 0
     for k, v in vals.items():
         msgs.append((f'{t}/{k}', '' if v is None else v))
     return msgs
@@ -377,7 +381,7 @@ def stop(*_):
 
 
 def main():
-    global CONF
+    global CONF, ERR_SINCE
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
     once = '--once' in sys.argv
@@ -403,6 +407,13 @@ def main():
             except Exception as e:
                 err = f'{type(e).__name__}: {e}'[:300]
                 msgs = build_messages({}, False, err, '')
+            if err:
+                if ERR_SINCE is None:
+                    ERR_SINCE = time.time()
+                msgs = build_messages({}, False, err, '')  # rebuild with current alert state
+            elif ERR_SINCE is not None:
+                ERR_SINCE = None
+                msgs = build_messages(n, True, '', src)  # recovered: rebuild with alert 0
             try:
                 mqtt_publish(msgs)
                 mq = 'ok'

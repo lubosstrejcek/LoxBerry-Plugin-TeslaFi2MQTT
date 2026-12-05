@@ -18,6 +18,7 @@ Tell which car is charging on a Loxone Wallbox: `teslafi/charging_at_home = 1` w
 |---|---|
 | `teslafi/charging` | 1 = charging (Charging/Starting) |
 | `teslafi/charging_at_home` | 1 = charging and at a home location |
+| `teslafi/plugged_in_at_home` | 1 = cable connected and at a home location |
 | `teslafi/plugged_in` | 1 = cable connected |
 | `teslafi/charging_state` | text from Tesla (Disconnected, Charging, Complete, Stopped, …) |
 | `teslafi/charger_power_kw` | current charging power |
@@ -27,6 +28,7 @@ Tell which car is charging on a Loxone Wallbox: `teslafi/charging_at_home = 1` w
 | `teslafi/car_state`, `vehicle_name`, `odometer_km`, `locked`, `sentry_mode`, `inside_temp`, `outside_temp`, `firmware` | vehicle |
 | `teslafi/last_updated`, `last_updated_epoch` | time of the TeslaFi record |
 | `teslafi/status/ok`, `status/error`, `status/source`, `status/lastpoll` | plugin health |
+| `teslafi/status/alert` | 1 = TeslaFi could not be read for 30 minutes in a row (for a notification in Loxone) |
 
 The plugin registers the subscription `teslafi/#` with the MQTT Gateway. In Loxone Config create *Virtual HTTP inputs* / use the MQTT Gateway incoming overview to see the generated names (e.g. `teslafi_charging_at_home`).
 
