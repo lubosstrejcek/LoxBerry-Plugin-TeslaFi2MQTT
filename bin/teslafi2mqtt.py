@@ -23,7 +23,7 @@ import urllib.error
 import urllib.request
 
 PLUGIN = 'teslafi2mqtt'
-VERSION = '0.1.0'
+VERSION = '0.1.1'
 LBHOME = os.environ.get('LBHOMEDIR', '/opt/loxberry')
 CFG = os.environ.get('TESLAFI2MQTT_CFG', f'{LBHOME}/config/plugins/{PLUGIN}/{PLUGIN}.json')
 STATE = os.environ.get('TESLAFI2MQTT_STATE', f'{LBHOME}/data/plugins/{PLUGIN}/state.json')
@@ -256,10 +256,15 @@ def _num(v):
         return None
 
 
+def _mi2km(v):
+    v = _num(v)
+    return None if v is None else round(v * 1.609344, 2)
+
+
 def normalize_api(d):
+    # The classic TeslaFi feed passes Tesla's raw values: distances are always in miles,
+    # regardless of the TeslaFi unit setting ("measure").
     state = d.get('charging_state')
-    km = (d.get('measure') or '').lower() != 'miles'
-    rng = _num(d.get('battery_range'))
     return {
         'vehicle_name': d.get('display_name'),
         'car_state': d.get('carState') or d.get('state'),
@@ -271,9 +276,9 @@ def normalize_api(d):
         'charge_limit_pct': _num(d.get('charge_limit_soc')),
         'time_to_full_h': _num(d.get('time_to_full_charge')),
         'battery_level_pct': _num(d.get('battery_level')),
-        'range': rng if (rng is None or km) else round(rng * 1.60934, 1),
+        'range': _mi2km(d.get('battery_range')),
         'location': d.get('location') or d.get('tagged_location'),
-        'odometer': _num(d.get('odometer')),
+        'odometer': _mi2km(d.get('odometer')),
         'locked': d.get('locked'),
         'sentry_mode': d.get('sentry_mode'),
         'inside_temp': _num(d.get('inside_temp')),
