@@ -40,7 +40,7 @@ The plugin registers the subscription `teslafi/#` with the MQTT Gateway. In Loxo
 
 ## Support
 
-If the plugin saves you time, you can support its development with a coffee: [buymeacoffee.com/streyda](https://www.buymeacoffee.com/streyda).
+If the plugin saves you time, you can support its development with a coffee: [buymeacoffee.com/lubosstrejcek](https://buymeacoffee.com/lubosstrejcek).
 
 ## License
 
